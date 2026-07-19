@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futuristic Video Editor Concept</title>
+  <style>
+    :root {
+      --bg-dark: rgba(14, 15, 20, 0.85);
+      --panel-bg: rgba(22, 24, 31, 0.7);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --accent-blue: #00f0ff;
+      --accent-green: #39ff14;
+      --accent-pink: #ff007f;
+      --accent-yellow: #ffea00;
+      --text-main: #ffffff;
+      --text-muted: #9fa4bc;
+      --glow-blue: 0 0 15px rgba(0, 240, 255, 0.35);
+      --glow-pink: 0 0 15px rgba(255, 0, 127, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #070312;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Ambient Aurora Background Animating Blobs */
+    .aurora-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.35;
+      mix-blend-mode: screen;
+      animation: floatAurora 18s infinite alternate ease-in-out;
+    }
+
+    .blob-blue {
+      width: 600px;
+      height: 600px;
+      background: #0055ff;
+      left: -150px;
+      top: -150px;
+    }
+
+    .blob-pink {
+      width: 550px;
+      height: 550px;
+      background: #ff007f;
+      right: -100px;
+      bottom: -100px;
+      animation-delay: -4s;
+    }
+
+    .blob-purple {
+      width: 500px;
+      height: 500px;
+      background: #8928fd;
+      left: 35%;
+      top: 25%;
+      animation-delay: -8s;
+    }
+
+    @keyframes floatAurora {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, -40px) scale(1.15); }
+      100% { transform: translate(-40px, 50px) scale(0.9); }
+    }
+
+    /* Primary Layering Wrapper with Scaling Fallbacks */
+    .editor-wrapper {
+      position: relative;
+      width: 1040px;
+      height: 640px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      transform-origin: center center;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+
+    /* Media query scaling adjustments to keep layout visible across screen sizes */
+    @media (max-width: 1100px) {
+      .editor-wrapper { transform: scale(0.85); }
+    }
+    @media (max-width: 920px) {
+      .editor-wrapper { transform: scale(0.7); }
+    }
+    @media (max-width: 768px) {
+      .editor-wrapper { transform: scale(0.55); }
+    }
+    @media (max-width: 580px) {
+      .editor-wrapper { transform: scale(0.42); }
+    }
+    @media (max-width: 440px) {
+      .editor-wrapper { transform: scale(0.32); }
+    }
+
+    /* Base Workspace Unit */
+    .base-editor {
+      position: relative;
+      width: 880px;
+      height: 480px;
+      background: var(--bg-dark);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Semantic Button Global Reset */
+    button {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-align: inherit;
+      outline: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* Interactive state class to pause keyframes */
+    .paused {
+      animation-play-state: paused !important;
+    }
+
+    /* Organic 3D Floating Keyframes for Panels */
+    @keyframes float-panel-1 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-0.5deg); } }
+    @keyframes float-panel-2 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-14px) rotate(0.8deg); } }
+    @keyframes float-panel-3 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-8px) rotate(-1.2deg); } }
+    @keyframes float-panel-4 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(0.4deg); } }
+    @keyframes float-panel-5 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-11px) rotate(1.2deg); } }
+    @keyframes float-panel-6 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-9px) rotate(-1.5deg); } }
+    @keyframes float-panel-7 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-13px) rotate(0.6deg); } }
+
+    /* Ultra-Sleek Glass Panel Class */
+    .glass-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px) saturate(160%);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    /* Missing styles for panel titles */
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Floating Panel: Tools (Left Vertical Strip) */
+    .tools-panel {
+      position: absolute;
+      left: 10px;
+      top: 140px;
+      width: 52px;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 10;
+      animation: float-panel-1 7s ease-in-out infinite;
+    }
+
+    .tool-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-muted);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tool-btn.active {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--accent-blue);
+      box-shadow: var(--glow-blue);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+    }
+
+    /* Floating Panel: Central BIG Cinema Monitor */
+    .preview-panel {
+      position: absolute;
+      left: 210px;
+      top: -55px;
+      width: 480px;
+      height: 320px;
+      padding: 14px;
+      z-index: 12;
+      animation: float-panel-2 8.5s ease-in-out infinite;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .preview-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    /* Synthwave Retro Video Screen Grid Render */
+    .preview-screen {
+      width: 100%;
+      height: 220px;
+      background: #090314;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .synthwave-sky {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 60%;
+      background: linear-gradient(to bottom, #090314 0%, #1a0430 70%, #2f0855 100%);
+      overflow: hidden;
+    }
+
+    .retro-sun {
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(to bottom, #ff007f 0%, #ff8800 100%);
+      box-shadow: 0 0 45px rgba(255, 0, 127, 0.65);
+      animation: pulseSun 4s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    @keyframes pulseSun {
+      0% { transform: translateX(-50%) scale(0.95); opacity: 0.8; }
+      100% { transform: translateX(-50%) scale(1.05); opacity: 1; filter: drop-shadow(0 0 15px #ff007f); }
+    }
+
+    /* Dynamic Seamless Mountain Parallax Scroller */
+    .mountains-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      display: flex;
+      pointer-events: none;
+    }
+
+    .mountain-svg {
+      width: 50%;
+      height: 100%;
+    }
+
+    .bg-mountains {
+      height: 52px;
+      opacity: 0.5;
+      animation: scrollParallax 15s linear infinite;
+      z-index: 2;
+    }
+
+    .fg-mountains {
+      height: 38px;
+      opacity: 0.85;
+      animation: scrollParallax 7s linear infinite;
+      z-index: 4;
+    }
+
+    .bg-mountains .mountain-svg path {
+      stroke: var(--accent-pink);
+      filter: drop-shadow(0 0 3px rgba(255, 0, 127, 0.6));
+    }
+
+    .fg-mountains .mountain-svg path {
+      stroke: var(--accent-blue);
+      filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.7));
+    }
+
+    @keyframes scrollParallax {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .perspective-floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 40%;
+      perspective: 120px;
+      overflow: hidden;
+      background: #05010b;
+      border-top: 1px solid var(--accent-pink);
+      z-index: 5;
+    }
+
+    .grid-plane {
+      width: 200%;
+      height: 200%;
+      margin-left: -50%;
+      background-image: 
+        linear-gradient(90deg, rgba(0, 240, 255, 0.35) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(0, 240, 255, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transform: rotateX(72deg);
+      transform-origin: top center;
+      animation: scrollGrid 1.2s linear infinite;
+    }
+
+    @keyframes scrollGrid {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 32px; }
+    }
+
+    /* Laser streams */
+    .laser-line {
+      position: absolute;
+      background: linear-gradient(90deg, transparent, #ff007f, transparent);
+      height: 1px;
+      width: 100px;
+      opacity: 0;
+      animation: shootLaser 3s infinite linear;
+      z-index: 3; /* Positioned between foreground and background mountains */
+    }
+
+    @keyframes shootLaser {
+      0% { left: -100px; top: 20px; opacity: 1; }
+      100% { left: 450px; top: 40px; opacity: 0; }
+    }
+
+    .preview-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-controls button svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      transition: all 0.2s ease;
+    }
+
+    .preview-controls button:hover svg {
+      color: var(--text-main);
+      transform: scale(1.15);
+    }
+
+    /* Floating Panel: Color Correction (Right Top) */
+    .correction-panel {
+      position: absolute;
+      right: 15px;
+      top: -55px;
+      width: 180px;
+      padding: 16px;
+      z-index: 11;
+      animation: float-panel-3 7.8s ease-in-out infinite;
+    }
+
+    .color-wheel-container {
+      position: relative;
+      width: 105px;
+      height: 105px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .color-wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+      animation: spin 20s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .wheel-inner {
+      position: absolute;
+      width: 76%;
+      height: 76%;
+      background: #1a1b1f;
+      border-radius: 50%;
+    }
+
+    /* Automated Chromatographic Sweep Orbit */
+    .wheel-pointer {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 6px rgba(0,0,0,0.6);
+      animation: pointerOrbit 6s linear infinite;
+    }
+
+    @keyframes pointerOrbit {
+      0% { transform: rotate(0deg) translateX(30px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(30px) rotate(-360deg); }
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .slider-track {
+      position: relative;
+      width: 80px;
+      height: 5px;
+      border-radius: 3px;
+    }
+
+    .temp-track { background: linear-gradient(to right, #00d2ff, #ff8c00); }
+    .tint-track { background: linear-gradient(to right, #00ff66, #ff00aa); }
+
+    .slider-thumb {
+      position: absolute;
+      top: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+      animation: sliderSlide1 3s ease-in-out infinite alternate;
+    }
+
+    .tint-thumb {
+      animation: sliderSlide2 3.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes sliderSlide1 { 0% { left: 15%; } 100% { left: 85%; } }
+    @keyframes sliderSlide2 { 0% { left: 80%; } 100% { left: 20%; } }
+
+    /* Floating Panel: Effects Control (Top Left Offset) */
+    .effects-panel {
+      position: absolute;
+      left: 15px;
+      top: -55px;
+      width: 180px;
+      padding: 16px;
+      z-index: 14;
+      animation: float-panel-5 7.4s ease-in-out infinite;
+    }
+
+    .effects-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .effect-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .effect-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .effect-value {
+      color: var(--accent-pink);
+      font-family: monospace;
+    }
+
+    .effect-track {
+      background: rgba(255, 255, 255, 0.08);
+      height: 5px;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .effect-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: var(--accent-pink);
+      border-radius: 3px;
+      box-shadow: var(--glow-pink);
+      animation: barGrow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes barGrow { 0% { width: 15%; } 100% { width: 85%; } }
+
+    /* Floating Panel: Media Library / All Footages */
+    .media-panel {
+      position: absolute;
+      left: -35px;
+      bottom: 80px;
+      width: 180px;
+      padding: 16px;
+      z-index: 15;
+      animation: float-panel-6 8s ease-in-out infinite;
+    }
+
+    .media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      width: 100%;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .media-item.active {
+      background: rgba(0, 240, 255, 0.06);
+      border-color: rgba(0, 240, 255, 0.25);
+      box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.05);
+    }
+
+    .media-thumb {
+      width: 28px;
+      height: 20px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .thumb-sunset { background: linear-gradient(to bottom, #ff007f, #ffaa00); }
+    .thumb-ocean { background: linear-gradient(to bottom, #00f0ff, #0055ff); }
+    .thumb-audio {
+      background: linear-gradient(to bottom, #00e676, #008f39);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 5px;
+    }
+
+    .mini-wave-line {
+      width: 2px;
+      background: white;
+      height: 70%;
+      border-radius: 1px;
+    }
+
+    .media-name {
+      font-size: 10px;
+      color: var(--text-main);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating Panel: Dynamic Export Widget */
+    .export-panel {
+      position: absolute;
+      right: -35px;
+      top: 150px;
+      width: 125px;
+      padding: 16px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: float-panel-7 6.8s ease-in-out infinite;
+    }
+
+    .progress-circle {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-circle svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .progress-circle circle {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+    }
+
+    .circle-bg { stroke: rgba(255, 255, 255, 0.05); }
+    
+    .circle-fill {
+      stroke: var(--accent-green);
+      stroke-dasharray: 125.6; /* 2 * PI * 20 */
+      stroke-dashoffset: 125.6;
+      transition: stroke-dashoffset 0.1s linear;
+      filter: drop-shadow(0 0 4px rgba(57, 255, 20, 0.4));
+    }
+
+    .progress-text {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: monospace;
+    }
+
+    /* Floating Panel: Audio Channel Peak Indicator */
+    .audio-panel {
+      position: absolute;
+      right: 15px;
+      bottom: 80px;
+      width: 90px;
+      height: 125px;
+      padding: 12px;
+      z-index: 13;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: float-panel-4 6.5s ease-in-out infinite;
+    }
+
+    .audio-levels {
+      display: flex;
+      height: 75px;
+      gap: 7px;
+      align-items: flex-end;
+      position: relative;
+      padding-right: 20px;
+    }
+
+    .audio-track-column {
+      width: 10px;
+      height: 100%;
+      background: #111216;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .audio-fill {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+      border-radius: 4px;
+      transition: height 0.1s ease;
+    }
+
+    .audio-scale {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 8px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .audio-footer {
+      display: flex;
+      justify-content: space-around;
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: bold;
+    }
+
+    .audio-btn {
+      width: 18px;
+      height: 18px;
+      background: #25272c;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Base Workspace Internals */
+    .editor-top {
+      display: flex;
+      height: 280px;
+      padding: 24px;
+    }
+
+    .nav-icons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: absolute;
+      top: 24px;
+      left: 24px;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      background: #202226;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .motion-settings {
+      margin-top: 45px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 180px;
+    }
+
+    .motion-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+    }
+
+    .motion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-left: 10px;
+    }
+
+    .motion-value {
+      color: var(--accent-blue);
+      font-family: monospace;
+    }
+
+    /* Restored missing checkbox and container styles */
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      position: relative;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .checkbox-container:hover .checkbox {
+      border-color: var(--accent-green);
+    }
+
+    /* Interactive Timeline UI Block */
+    .editor-timeline {
+      flex: 1;
+      background: #0e0f13;
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .timeline-top-bar {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .timecode-display {
+      font-family: monospace;
+      font-size: 14px;
+      color: var(--accent-blue);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .timeline-tracks-container {
+      flex: 1;
+      display: flex;
+      position: relative;
+    }
+
+    .track-headers {
+      width: 140px;
+      background: #0a0b0d;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .track-header {
+      height: 52px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      justify-content: space-between;
+    }
+
+    .track-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .track-badge {
+      background: #1c1d22;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 9px;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .track-title {
+      font-size: 11px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .track-icons {
+      display: flex;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .track-icon {
+      width: 15px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      background: #191b20;
+      border-radius: 4px;
+    }
+
+    /* Seamless Infinite Panning Timeline */
+    .timeline-canvas {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scrolling-wrapper {
+      display: flex;
+      width: 1400px;
+      height: 100%;
+      animation: scrollTimeline 15s linear infinite;
+    }
+
+    @keyframes scrollTimeline {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-700px); } /* seamless loop width */
+    }
+
+    .timeline-segment {
+      width: 700px;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .timeline-ruler {
+      height: 22px;
+      position: relative;
+      background: rgba(255, 255, 255, 0.01);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .ruler-tick {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .ruler-tick.major {
+      height: 11px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .ruler-time {
+      position: absolute;
+      bottom: 13px;
+      font-size: 8px;
+      color: var(--text-muted);
+      transform: translateX(-50%);
+      font-family: monospace;
+    }
+
+    .track-lane {
+      height: 52px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0;
+      gap: 0;
+    }
+
+    /* Video & Audio Clip Nodes */
+    .video-clip {
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+    }
+
+    .video-clip-mini-preview {
+      width: 52px;
+      height: 100%;
+      border-radius: 4px;
+      background: #090314;
+      overflow: hidden;
+    }
+
+    .fx-badge {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: var(--accent-yellow);
+      color: #000;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .audio-clip {
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    .waveform-svg {
+      width: 100%;
+      height: 24px;
+      stroke: rgba(255,255,255,0.7);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    /* Static Playhead */
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 350px;
+      width: 2px;
+      background: var(--accent-blue);
+      z-index: 8;
+      pointer-events: none;
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    .playhead-handle {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, 0);
+      width: 14px;
+      height: 20px;
+      background: var(--accent-blue);
+      clip-path: polygon(0% 0%, 100% 0%, 100% 60%, 50% 100%, 0% 60%);
+    }
+
+    /* Floating White Vector Arrow */
+    .floating-pointer {
+      position: absolute;
+      left: 390px;
+      bottom: 45px;
+      width: 18px;
+      height: 18px;
+      z-index: 100;
+      pointer-events: none;
+      animation: cursorFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes cursorFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(12px, -18px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Animated Layer -->
+  <div class="aurora-container">
+    <div class="aurora-blob blob-blue"></div>
+    <div class="aurora-blob blob-pink"></div>
+    <div class="aurora-blob blob-purple"></div>
+  </div>
+
+  <div class="editor-wrapper">
+
+    <!-- FLOATING PANEL 1: Vertical Tool Dock -->
+    <div class="tools-panel glass-card" id="toolsPanel">
+      <button class="tool-btn active" aria-label="Selection Tool">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="3 3 10.07 21 13 13 21 10.07 3 3"/></svg>
+      </button>
+      <button class="tool-btn" aria-label="Transition Tool">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 11l4-4-4-4M21 7H9M7 13l-4 4 4 4M3 17h12"/></svg>
+      </button>
+      <button class="tool-btn" aria-label="Crop Tool">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button class="tool-btn" aria-label="File Manager">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H4v20h16V8l-6-6z"/><path d="M14 3v5h5"/></svg>
+      </button>
+      <button class="tool-btn" aria-label="Settings Shield">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </button>
+      <button class="tool-btn" aria-label="Audio Mixer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v5m-4 0V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v9"/></svg>
+      </button>
+    </div>
+
+    <!-- FLOATING PANEL 5: Parametric Effects Control -->
+    <div class="effects-panel glass-card">
+      <div class="panel-title">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--accent-pink)"></span>
+        Effects Control
+      </div>
+      <div class="effects-group">
+        <div class="effect-row">
+          <div class="effect-label">
+            <span>Gaussian Blur</span>
+            <span class="effect-value">12.5%</span>
+          </div>
+          <div class="effect-track">
+            <div class="effect-fill"></div>
+            <div class="slider-thumb" style="position: absolute; top: -3px; width: 11px; height: 11px; border-radius: 50%; left: 75%; background: var(--accent-pink); box-shadow: var(--glow-pink);"></div>
+          </div>
+        </div>
+        <div class="effect-row">
+          <div class="effect-label">
+            <span>Vignette</span>
+            <span class="effect-value" style="color: var(--accent-blue)">100%</span>
+          </div>
+          <div class="effect-track">
+            <div class="effect-fill" style="background: var(--accent-blue); width: 100%; box-shadow: var(--glow-blue); animation: none;"></div>
+            <div class="slider-thumb" style="position: absolute; top: -3px; width: 11px; height: 11px; border-radius: 50%; left: 100%; background: var(--accent-blue); box-shadow: var(--glow-blue);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING PANEL 6: Media Manager -->
+    <div class="media-panel glass-card">
+      <div class="panel-title">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--accent-blue)"></span>
+        All Footages
+      </div>
+      <div class="media-list" id="mediaList">
+        <button class="media-item active" data-id="0">
+          <div class="media-thumb thumb-sunset"></div>
+          <span class="media-name">Sunset_Final.mp4</span>
+        </button>
+        <button class="media-item" data-id="1">
+          <div class="media-thumb thumb-ocean"></div>
+          <span class="media-name">B_Roll_Water.mov</span>
+        </button>
+        <button class="media-item" data-id="2">
+          <div class="media-thumb thumb-audio">
+            <div class="mini-wave-line" style="height: 35%"></div>
+            <div class="mini-wave-line" style="height: 85%"></div>
+            <div class="mini-wave-line" style="height: 45%"></div>
+          </div>
+          <span class="media-name">Beat_Drop.wav</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FLOATING PANEL 7: Render Widget -->
+    <div class="export-panel glass-card">
+      <div class="panel-title">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--accent-green)"></span>
+        Render Status
+      </div>
+      <div class="progress-circle">
+        <svg viewBox="0 0 44 44">
+          <circle class="circle-bg" cx="22" cy="22" r="20"></circle>
+          <circle class="circle-fill" id="exportCircle" cx="22" cy="22" r="20"></circle>
+        </svg>
+        <div class="progress-text" id="exportProgressText">0%</div>
+      </div>
+      <span style="font-size: 8px; color: var(--text-muted); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Exporting...</span>
+    </div>
+
+    <!-- MAIN CENTRAL DOCK: Big Cinema Monitor -->
+    <div class="preview-panel glass-card">
+      <div class="preview-header">
+        <span class="preview-title">Cinema Monitor</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </div>
+      <div class="preview-screen">
+        <!-- Celestial / Synthwave Retro Sky Area -->
+        <div class="synthwave-sky">
+          <div class="retro-sun"></div>
+          
+          <!-- Background Mountains -->
+          <div class="mountains-container bg-mountains">
+            <svg class="mountain-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path d="M0,80 L100,30 L250,75 L400,15 L550,85 L700,20 L850,60 L1000,80 L1000,100 L0,100 Z" fill="rgba(10, 5, 28, 0.7)" stroke-width="1.5" />
+            </svg>
+            <svg class="mountain-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path d="M0,80 L100,30 L250,75 L400,15 L550,85 L700,20 L850,60 L1000,80 L1000,100 L0,100 Z" fill="rgba(10, 5, 28, 0.7)" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <!-- Shooting Laser -->
+          <div class="laser-line"></div>
+
+          <!-- Foreground Mountains -->
+          <div class="mountains-container fg-mountains">
+            <svg class="mountain-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path d="M0,90 L150,40 L300,80 L450,25 L600,75 L750,30 L900,70 L1000,90 L1000,100 L0,100 Z" fill="rgba(5, 2, 15, 0.85)" stroke-width="1.5" />
+            </svg>
+            <svg class="mountain-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path d="M0,90 L150,40 L300,80 L450,25 L600,75 L750,30 L900,70 L1000,90 L1000,100 L0,100 Z" fill="rgba(5, 2, 15, 0.85)" stroke-width="1.5" />
+            </svg>
+          </div>
+        </div>
+        <!-- Projected Grid Floor -->
+        <div class="perspective-floor">
+          <div class="grid-plane"></div>
+        </div>
+      </div>
+      <div class="preview-controls">
+        <button aria-label="Stop Playback">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm12 12h-2V6h2z"/></svg>
+        </button>
+        <button aria-label="Previous Frame">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+        </button>
+        <button id="playBtn" aria-label="Toggle Playback" style="color: var(--accent-blue);">
+          <!-- Pause Icon default (M6 19h4V5H6v14zm8-14v14h4V5h-4z) or Play (M8 5v14l11-7z) -->
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button aria-label="Next Frame">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </button>
+        <button aria-label="Skip Forward">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 12l-7-7v14z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- FLOATING PANEL 3: Color Grading Master -->
+    <div class="correction-panel glass-card">
+      <div class="panel-title">
+        <span style="width:8px; height:8px; border-radius:50%; background:var(--accent-blue)"></span>
+        Color Grade
+      </div>
+      <div class="color-wheel-container">
+        <div class="color-wheel"></div>
+        <div class="wheel-inner"></div>
+        <!-- Orbit pointer -->
+        <div class="wheel-pointer"></div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-row">
+          <span>Temp</span>
+          <div class="slider-track temp-track">
+            <div class="slider-thumb"></div>
+          </div>
+        </div>
+        <div class="slider-row">
+          <span>Tint</span>
+          <div class="slider-track tint-track">
+            <div class="slider-thumb tint-thumb"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING PANEL 4: Audio Equalizer Peaks -->
+    <div class="audio-panel glass-card">
+      <div class="audio-levels">
+        <div class="audio-track-column">
+          <div class="audio-fill" id="audioBarL" style="height: 60%"></div>
+        </div>
+        <div class="audio-track-column">
+          <div class="audio-fill" id="audioBarR" style="height: 50%"></div>
+        </div>
+        <div class="audio-scale">
+          <span>0</span>
+          <span>-6</span>
+          <span>-12</span>
+          <span>-18</span>
+        </div>
+      </div>
+      <div class="audio-footer">
+        <button class="audio-btn" aria-label="Solo Channel">S</button>
+        <button class="audio-btn" aria-label="Mute Channel">M</button>
+      </div>
+    </div>
+
+    <!-- MAIN EDITOR BASE LAYOUT -->
+    <div class="base-editor">
+      <!-- Upper Section -->
+      <div class="editor-top">
+        <div class="nav-icons">
+          <button class="nav-btn" aria-label="Home Workspace">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </button>
+          <button class="nav-btn" style="color: var(--accent-green)" aria-label="Project Timeline Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/></svg>
+          </button>
+        </div>
+
+        <div class="motion-settings">
+          <div class="motion-title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            Transform
+          </div>
+          <div class="motion-title" style="padding-left: 10px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <span style="color: var(--accent-green); font-weight: bold; margin-right: 4px;">fx</span> Motion
+          </div>
+          <div class="motion-row">
+            <span>Position</span>
+            <span class="motion-value">960.0, 540.0</span>
+          </div>
+          <div class="motion-row">
+            <span>Scale</span>
+            <span class="motion-value">120.0</span>
+          </div>
+          <div class="checkbox-container" id="constrainScale" role="checkbox" aria-checked="false" tabindex="0">
+            <div class="checkbox" id="constrainCheckbox"></div>
+            <span>Constrain Scale</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Timeline Module -->
+      <div class="editor-timeline">
+        <div class="timeline-top-bar">
+          <div class="timecode-display" id="timecode">00:00:00:00</div>
+          <div style="display:flex; gap:10px; color:var(--text-muted); font-size:11px;">
+            <span>00:00</span>
+            <span style="color:var(--accent-blue)">00:00:05:00</span>
+            <span>00:00:10:00</span>
+          </div>
+        </div>
+
+        <div class="timeline-tracks-container">
+          <!-- Non-panning Headers -->
+          <div class="track-headers">
+            <div class="track-header">
+              <div class="track-info">
+                <span class="track-badge">V1</span>
+                <span class="track-title">Video 1</span>
+              </div>
+              <div class="track-icons">
+                <button class="track-icon" aria-label="Toggle Visibility">👁</button>
+                <button class="track-icon" aria-label="Toggle Track Lock">🔒</button>
+              </div>
+            </div>
+            <div class="track-header">
+              <div class="track-info">
+                <span class="track-badge" style="color:var(--accent-green)">A1</span>
+                <span class="track-title">Audio 1</span>
+              </div>
+              <div class="track-icons">
+                <button class="track-icon" aria-label="Mute Track">M</button>
+                <button class="track-icon" aria-label="Solo Track">S</button>
+                <button class="track-icon" aria-label="Lock Track">🔒</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panning Grid Canvas -->
+          <div class="timeline-canvas">
+            <div class="playhead">
+              <div class="playhead-handle"></div>
+            </div>
+
+            <div class="scrolling-wrapper" id="timelineScroll">
+              <!-- Grid Loop Block 1 -->
+              <div class="timeline-segment">
+                <div class="timeline-ruler">
+                  <div class="ruler-tick major" style="left: 0px;"></div>
+                  <div class="ruler-time" style="left: 0px;">00:00</div>
+                  <div class="ruler-tick" style="left: 50px;"></div>
+                  <div class="ruler-tick" style="left: 100px;"></div>
+                  <div class="ruler-tick" style="left: 150px;"></div>
+                  <div class="ruler-tick" style="left: 200px;"></div>
+                  <div class="ruler-tick major" style="left: 250px;"></div>
+                  <div class="ruler-time" style="left: 250px;">00:05</div>
+                  <div class="ruler-tick" style="left: 300px;"></div>
+                  <div class="ruler-tick" style="left: 350px;"></div>
+                  <div class="ruler-tick" style="left: 400px;"></div>
+                  <div class="ruler-tick" style="left: 450px;"></div>
+                  <div class="ruler-tick major" style="left: 500px;"></div>
+                  <div class="ruler-time" style="left: 500px;">00:10</div>
+                  <div class="ruler-tick" style="left: 550px;"></div>
+                </div>
+                
+                <div class="track-lane">
+                  <div class="video-clip" style="width: 250px; background: linear-gradient(135deg, #741712 0%, #ff007f 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#ff007f" />
+                        <polygon points="0,60 40,30 80,60" fill="#20113b" />
+                        <polygon points="30,60 70,25 100,60" fill="#140a26" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">Sunset_Final.mp4</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                  <div class="video-clip" style="width: 200px; background: linear-gradient(135deg, #1b3c59 0%, #00f0ff 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#00f0ff" />
+                        <circle cx="50" cy="30" r="15" fill="#e53e3e" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;">B_Roll_Water.mov</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                  <div class="video-clip" style="width: 250px; background: linear-gradient(135deg, #2d5a27 0%, #00ff66 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#00ff66" />
+                        <polygon points="20,60 50,20 80,60" fill="#1c4521" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">Forest_Walk.mp4</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                </div>
+
+                <div class="track-lane">
+                  <div class="audio-clip" style="width: 400px; background: linear-gradient(135deg, #0f6e4a 0%, #00ff66 100%);">
+                    <svg class="waveform-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+                      <path d="M0,15 Q5,2 10,15 T20,15 T30,28 T40,15 T50,2 T60,15 T70,15 T80,25 T90,15 T100,15" />
+                    </svg>
+                    <span class="fx-badge" style="background:var(--accent-green)">fx</span>
+                  </div>
+                  <div class="audio-clip" style="width: 300px; background: linear-gradient(135deg, #0e5e6e 0%, #00f0ff 100%);">
+                    <svg class="waveform-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+                      <path d="M0,15 Q3,8 8,15 T15,15 T25,25 T35,15 T45,5 T55,15 T65,15 T75,22 T85,15 T100,15" />
+                    </svg>
+                    <span class="fx-badge" style="background:var(--accent-green)">fx</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Grid Loop Block 2 (Seamless loop identical duplicate) -->
+              <div class="timeline-segment">
+                <div class="timeline-ruler">
+                  <div class="ruler-tick major" style="left: 0px;"></div>
+                  <div class="ruler-time" style="left: 0px;">00:00</div>
+                  <div class="ruler-tick" style="left: 50px;"></div>
+                  <div class="ruler-tick" style="left: 100px;"></div>
+                  <div class="ruler-tick" style="left: 150px;"></div>
+                  <div class="ruler-tick" style="left: 200px;"></div>
+                  <div class="ruler-tick major" style="left: 250px;"></div>
+                  <div class="ruler-time" style="left: 250px;">00:05</div>
+                  <div class="ruler-tick" style="left: 300px;"></div>
+                  <div class="ruler-tick" style="left: 350px;"></div>
+                  <div class="ruler-tick" style="left: 400px;"></div>
+                  <div class="ruler-tick" style="left: 450px;"></div>
+                  <div class="ruler-tick major" style="left: 500px;"></div>
+                  <div class="ruler-time" style="left: 500px;">00:10</div>
+                  <div class="ruler-tick" style="left: 550px;"></div>
+                </div>
+                
+                <div class="track-lane">
+                  <div class="video-clip" style="width: 250px; background: linear-gradient(135deg, #741712 0%, #ff007f 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#ff007f" />
+                        <polygon points="0,60 40,30 80,60" fill="#20113b" />
+                        <polygon points="30,60 70,25 100,60" fill="#140a26" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">Sunset_Final.mp4</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                  <div class="video-clip" style="width: 200px; background: linear-gradient(135deg, #1b3c59 0%, #00f0ff 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#00f0ff" />
+                        <circle cx="50" cy="30" r="15" fill="#e53e3e" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;">B_Roll_Water.mov</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                  <div class="video-clip" style="width: 250px; background: linear-gradient(135deg, #2d5a27 0%, #00ff66 100%);">
+                    <div class="video-clip-mini-preview">
+                      <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                        <rect width="100" height="60" fill="#00ff66" />
+                        <polygon points="20,60 50,20 80,60" fill="#1c4521" />
+                      </svg>
+                    </div>
+                    <span style="font-size: 10px; font-weight: bold; margin-left: 8px; color:#fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">Forest_Walk.mp4</span>
+                    <span class="fx-badge">fx</span>
+                  </div>
+                </div>
+
+                <div class="track-lane">
+                  <div class="audio-clip" style="width: 400px; background: linear-gradient(135deg, #0f6e4a 0%, #00ff66 100%);">
+                    <svg class="waveform-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+                      <path d="M0,15 Q5,2 10,15 T20,15 T30,28 T40,15 T50,2 T60,15 T70,15 T80,25 T90,15 T100,15" />
+                    </svg>
+                    <span class="fx-badge" style="background:var(--accent-green)">fx</span>
+                  </div>
+                  <div class="audio-clip" style="width: 300px; background: linear-gradient(135deg, #0e5e6e 0%, #00f0ff 100%);">
+                    <svg class="waveform-svg" viewBox="0 0 100 30" preserveAspectRatio="none">
+                      <path d="M0,15 Q3,8 8,15 T15,15 T25,25 T35,15 T45,5 T55,15 T65,15 T75,22 T85,15 T100,15" />
+                    </svg>
+                    <span class="fx-badge" style="background:var(--accent-green)">fx</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating White Selection Cursor -->
+    <div class="floating-pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="#05010b" stroke-width="2.5" stroke-linejoin="round">
+        <polygon points="3 3 10.07 21 13 13 21 10.07 3 3"/>
+      </svg>
+    </div>
+
+  </div>
+
+  <script>
+    // System play/pause state variables
+    let isPlaying = true;
+    let baseTimeOffset = 0;
+    let resumeTime = Date.now();
+    let animationFrameId;
+
+    // Dom elements target for play/pause toggle
+    const playBtn = document.getElementById('playBtn');
+    const playSvgPath = playBtn.querySelector('path');
+    const timelineScroll = document.getElementById('timelineScroll');
+    const gridPlane = document.querySelector('.grid-plane');
+    const laserLine = document.querySelector('.laser-line');
+    const bgMountains = document.querySelector('.bg-mountains');
+    const fgMountains = document.querySelector('.fg-mountains');
+
+    // Play/Pause Action Listener
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        // Resume all animations
+        timelineScroll.classList.remove('paused');
+        gridPlane.classList.remove('paused');
+        laserLine.classList.remove('paused');
+        bgMountains.classList.remove('paused');
+        fgMountains.classList.remove('paused');
+        
+        // Change to Pause icon (two bars)
+        playSvgPath.setAttribute('d', 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+        playBtn.style.color = "var(--accent-blue)";
+        
+        resumeTime = Date.now();
+      } else {
+        // Pause active movement
+        timelineScroll.classList.add('paused');
+        gridPlane.classList.add('paused');
+        laserLine.classList.add('paused');
+        bgMountains.classList.add('paused');
+        fgMountains.classList.add('paused');
+        
+        // Change to Play icon (triangle)
+        playSvgPath.setAttribute('d', 'M8 5v14l11-7z');
+        playBtn.style.color = "var(--text-muted)";
+        
+        // Freeze frame logic
+        baseTimeOffset += Date.now() - resumeTime;
+        
+        // Reset dynamic audio heights flat
+        document.getElementById('audioBarL').style.height = '5%';
+        document.getElementById('audioBarR').style.height = '5%';
+      }
+    });
+
+    // 1. Shift through selection states on left panel tools
+    const tools = document.querySelectorAll('.tool-btn');
+    let currentToolIndex = 0;
+    let toolInterval;
+
+    function selectTool(index) {
+      tools.forEach(btn => btn.classList.remove('active'));
+      currentToolIndex = index;
+      tools[currentToolIndex].classList.add('active');
+    }
+
+    tools.forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        clearInterval(toolInterval); // Pause autoloop on click
+        selectTool(index);
+      });
+    });
+
+    toolInterval = setInterval(() => {
+      selectTool((currentToolIndex + 1) % tools.length);
+    }, 2800);
+
+    // 2. Cycle active item highlights on Media Asset manager
+    const mediaItems = document.querySelectorAll('.media-item');
+    let currentMediaIndex = 0;
+    let mediaInterval;
+
+    function selectMedia(index) {
+      mediaItems.forEach(item => item.classList.remove('active'));
+      currentMediaIndex = index;
+      mediaItems[currentMediaIndex].classList.add('active');
+    }
+
+    mediaItems.forEach((item, index) => {
+      item.addEventListener('click', () => {
+        clearInterval(mediaInterval); // Pause autoloop on click
+        selectMedia(index);
+      });
+    });
+
+    mediaInterval = setInterval(() => {
+      selectMedia((currentMediaIndex + 1) % mediaItems.length);
+    }, 3200);
+
+    // 3. Render Circular Progress computation loops
+    const exportCircle = document.getElementById('exportCircle');
+    const exportProgressText = document.getElementById('exportProgressText');
+    let progressPct = 0;
+
+    setInterval(() => {
+      progressPct = (progressPct + 1) % 101;
+      const offset = 125.6 - (progressPct / 100) * 125.6;
+      exportCircle.style.strokeDashoffset = offset;
+      exportProgressText.textContent = `${progressPct}%`;
+    }, 120);
+
+    // 4. Real-time incremental timecode display calculated at standard 30fps
+    const timecodeDisplay = document.getElementById('timecode');
+
+    function updateTimecode() {
+      if (isPlaying) {
+        const delta = Date.now() - resumeTime + baseTimeOffset;
+        const totalFrames = Math.floor(delta / (1000 / 30));
+        
+        const frames = totalFrames % 30;
+        const seconds = Math.floor(totalFrames / 30) % 60;
+        const minutes = Math.floor(totalFrames / 1800) % 60;
+        const hours = Math.floor(totalFrames / 108000);
+
+        const format = (n) => String(n).padStart(2, '0');
+        timecodeDisplay.textContent = `${format(hours)}:${format(minutes)}:${format(seconds)}:${format(frames)}`;
+      }
+      
+      requestAnimationFrame(updateTimecode);
+    }
+    requestAnimationFrame(updateTimecode);
+
+    // 5. Simulate live bouncing audio meter frequencies (only when playing)
+    const audioBarL = document.getElementById('audioBarL');
+    const audioBarR = document.getElementById('audioBarR');
+
+    setInterval(() => {
+      if (isPlaying) {
+        const bounceL = Math.floor(Math.random() * 45) + 40; 
+        const bounceR = Math.floor(Math.random() * 45) + 40;
+        
+        audioBarL.style.height = `${bounceL}%`;
+        audioBarR.style.height = `${bounceR}%`;
+      }
+    }, 100);
+
+    // 6. Interactive Checkbox click handler
+    const constrainScale = document.getElementById('constrainScale');
+    const constrainCheckbox = document.getElementById('constrainCheckbox');
+    let isConstrained = false;
+
+    function toggleCheckbox() {
+      isConstrained = !isConstrained;
+      constrainScale.setAttribute('aria-checked', isConstrained);
+      if (isConstrained) {
+        constrainCheckbox.style.background = 'var(--accent-green)';
+        constrainCheckbox.style.borderColor = 'var(--accent-green)';
+      } else {
+        constrainCheckbox.style.background = 'rgba(255, 255, 255, 0.05)';
+        constrainCheckbox.style.borderColor = 'var(--panel-border)';
+      }
+    }
+
+    constrainScale.addEventListener('click', toggleCheckbox);
+    constrainScale.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        toggleCheckbox();
+      }
+    });
+  </script>
+</body>
+</html>
